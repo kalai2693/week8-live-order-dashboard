@@ -1,2 +1,6 @@
 .env
 uploads/
+# Environment files
+.env
+.env.*
+!.env.example
