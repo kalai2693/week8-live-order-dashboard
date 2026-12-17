@@ -19,12 +19,21 @@ function useFetch(url) {
         setLoading(true);
         setError("");
 
+        const token = sessionStorage.getItem("accessToken");
+
         const response = await fetch(url, {
           signal: controller.signal,
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
         });
 
         if (!response.ok) {
-          throw new Error("Failed to fetch data");
+          throw new Error(
+            response.status === 401
+              ? "Authentication failed. Please log in again."
+              : "Failed to fetch data"
+          );
         }
 
         const result = await response.json();
