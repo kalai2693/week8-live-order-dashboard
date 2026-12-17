@@ -18,14 +18,22 @@ class ErrorBoundary extends Component {
     console.error("Dashboard error:", error, info);
   }
 
+  handleReset = () => {
+    this.setState({ hasError: false });
+  };
+
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: "30px", color: "red" }}>
+        <div
+          role="alert"
+          style={{ padding: "30px", color: "red" }}
+        >
           <h2>Something went wrong.</h2>
-          <p>Please refresh the page and try again.</p>
-          <button onClick={() => window.location.reload()}>
-            Refresh Dashboard
+          <p>You can try loading the dashboard again.</p>
+
+          <button onClick={this.handleReset}>
+            Try Again
           </button>
         </div>
       );
