@@ -11,6 +11,7 @@ import OrderManager from "./features/OrderManager.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import ModalDemo from "./components/ModalDemo.jsx";
 import VirtualOrders from "./components/VirtualOrders.jsx";
+import PerformanceDemo from "./components/PerformanceDemo.jsx";
 import "./App.css";
 
 function App() {
@@ -44,6 +45,7 @@ function App() {
         <OrderManager />
         <ModalDemo />
         <VirtualOrders />
+        <PerformanceDemo />
         <Footer />
       </div>
     </ErrorBoundary>
