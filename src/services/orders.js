@@ -8,13 +8,21 @@ export const getOrders = async (params = {}, signal) => {
   });
   return response.data;
 };
+
 export const getOrderById = async (id) => {
   const response = await api.get(`/orders/${id}`);
   return response.data;
 };
 
 export const createOrder = async (order) => {
-  const response = await api.post("/orders", order);
+  const idempotencyKey = crypto.randomUUID();
+
+  const response = await api.post("/orders", order, {
+    headers: {
+      "Idempotency-Key": idempotencyKey,
+    },
+  });
+
   return response.data;
 };
 

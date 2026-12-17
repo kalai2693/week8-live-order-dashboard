@@ -19,6 +19,8 @@ let orders = [
   { id: 8, name: "Order 1008", status: "Completed" },
 ];
 
+const idempotencyStore = new Map();
+
 app.get("/health", (req, res) => {
   res.json({ status: "OK", message: "Server is running" });
 });
@@ -27,17 +29,18 @@ app.get("/api/orders", (req, res) => {
   const { q = "", page = 1, limit = 10 } = req.query;
 
   const filteredOrders = orders.filter((order) =>
-    order.name.toLowerCase().includes(q.toLowerCase())
+    order.name.toLowerCase().includes(String(q).toLowerCase())
   );
 
-  const start = (Number(page) - 1) * Number(limit);
-  const results = filteredOrders.slice(start, start + Number(limit));
+  const currentPage = Math.max(1, Number(page) || 1);
+  const pageLimit = Math.max(1, Number(limit) || 10);
+  const start = (currentPage - 1) * pageLimit;
 
   res.json({
-    items: results,
+    items: filteredOrders.slice(start, start + pageLimit),
     total: filteredOrders.length,
-    page: Number(page),
-    limit: Number(limit),
+    page: currentPage,
+    limit: pageLimit,
   });
 });
 
@@ -54,14 +57,38 @@ app.get("/api/orders/:id", (req, res) => {
 });
 
 app.post("/api/orders", (req, res) => {
+  const idempotencyKey = req.get("Idempotency-Key");
+
+  console.log("Received idempotency key:", idempotencyKey);
+
+  if (!idempotencyKey) {
+    return res.status(400).json({
+      message: "Idempotency-Key header is required",
+    });
+  }
+
+  if (idempotencyStore.has(idempotencyKey)) {
+    console.log("Duplicate key found:", idempotencyKey);
+    return res.status(200).json(idempotencyStore.get(idempotencyKey));
+  }
+
   const { name, status = "Active" } = req.body;
 
   if (!name || !name.trim()) {
     return res.status(400).json({ message: "Order name is required" });
   }
 
-  const newOrder = { id: Date.now(), name: name.trim(), status };
+  const newOrder = {
+    id: Date.now(),
+    name: name.trim(),
+    status,
+  };
+
   orders.push(newOrder);
+  idempotencyStore.set(idempotencyKey, newOrder);
+
+  console.log("Created order:", newOrder);
+
   res.status(201).json(newOrder);
 });
 
