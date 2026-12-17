@@ -1,13 +1,42 @@
 
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 function Modal({ isOpen, onClose, children }) {
-  if (!isOpen) {
-    return null;
-  }
+  const modalRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    modalRef.current?.focus();
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleBackdropClick = (event) => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  };
 
   return createPortal(
     <div
+      onMouseDown={handleBackdropClick}
       style={{
         position: "fixed",
         inset: 0,
@@ -19,6 +48,11 @@ function Modal({ isOpen, onClose, children }) {
       }}
     >
       <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Order details"
+        tabIndex={-1}
         style={{
           background: "white",
           padding: "25px",
@@ -28,9 +62,7 @@ function Modal({ isOpen, onClose, children }) {
       >
         {children}
 
-        <button onClick={onClose}>
-          Close
-        </button>
+        <button onClick={onClose}>Close</button>
       </div>
     </div>,
     document.body
