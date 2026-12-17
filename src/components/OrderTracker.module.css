@@ -1,0 +1,79 @@
+
+.tracker {
+  margin-top: 30px;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.tracker h2 {
+  color: #172554;
+  margin-top: 0;
+}
+
+.counts {
+  display: flex;
+  gap: 25px;
+  font-weight: bold;
+  color: #475569;
+}
+
+.tracker form {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.tracker input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.tracker button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.tracker button:hover {
+  background: #1d4ed8;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.order {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.error {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .counts {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .order {
+    flex-wrap: wrap;
+  }
+}
